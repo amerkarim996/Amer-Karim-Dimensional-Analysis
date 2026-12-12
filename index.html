@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — تحليل الأبعاد</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#16222e; --line:#27394a; --ink:#e8eef4; --dim:#9db0c2;
+    --ok:#3ddc97; --bad:#ff6b6b; --accent:#4aa8ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Traditional Arabic",Tahoma,sans-serif;
+    line-height:1.7;padding:20px 14px 60px}
+  header{max-width:900px;margin:0 auto 22px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:.95rem;margin:0}
+  main{max-width:900px;margin:0 auto;display:grid;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:1.1rem;margin:0 0 4px}
+  .hint{color:var(--dim);font-size:.88rem;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  label{display:block;font-size:.9rem;color:var(--dim);margin-bottom:5px}
+  input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:#0c141c;color:var(--ink);font-size:1rem;font-family:inherit}
+  input.ltr{direction:ltr;text-align:left;font-family:"Consolas","Courier New",monospace}
+  button{margin-top:14px;padding:10px 22px;border:0;border-radius:10px;background:var(--accent);
+    color:#04121f;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+  button:active{transform:translateY(1px)}
+  .out{margin-top:14px;font-size:.98rem}
+  .out table{width:100%;border-collapse:collapse}
+  .out td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+  .out td:first-child{color:var(--dim);width:46%}
+  .verdict{font-weight:700;font-size:1.05rem;padding:10px 14px;border-radius:10px;display:block}
+  .verdict.ok{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+  .verdict.bad{background:rgba(255,107,107,.12);color:var(--bad);border:1px solid rgba(255,107,107,.35)}
+  .err{color:var(--bad)}
+  table.q{width:100%;border-collapse:collapse;font-size:.93rem}
+  table.q th,table.q td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+  table.q th{color:var(--dim);font-weight:600;font-size:.85rem}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;
+    font-family:"Consolas","Courier New",monospace}
+  code{background:#0c141c;border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+    font-family:"Consolas","Courier New",monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  footer{max-width:900px;margin:26px auto 0;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>تحليل الأبعاد</h1>
+  <p class="sub">أي وحدة في المنهج تُفكَّك إلى أبعادها الأساسية، وتُقارن بالطرف الآخر من المعادلة. كل رقم على الصفحة يخرج من <code>lib.js</code>، وهو نفس الملف الذي يشغّل الاختبارات.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>١) طرفا معادلة</h2>
+    <p class="hint">اكتب وحدة الطرفين مثل <code>N</code> و<code>kg*m/s^2</code>، أو <code>J</code> و<code>N*m</code>. علامة <code>^</code> للأس، و<code>/</code> للقسمة، والأقواس للجمع.</p>
+    <div class="row">
+      <div>
+        <label for="lhs">الطرف الأول</label>
+        <input id="lhs" class="ltr" value="N" autocomplete="off">
+      </div>
+      <div>
+        <label for="rhs">الطرف الثاني</label>
+        <input id="rhs" class="ltr" value="kg*m/s^2" autocomplete="off">
+      </div>
+    </div>
+    <button id="btnCheck" type="button">قارن الطرفين</button>
+    <div class="out" id="checkout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢) وحدة واحدة</h2>
+    <p class="hint">مثال: <code>Wb</code> أو <code>J/(mol*K)</code> أو <code>kg*m^2/s^3</code>.</p>
+    <div class="row">
+      <div>
+        <label for="unit">الوحدة</label>
+        <input id="unit" class="ltr" value="J/(kg*K)" autocomplete="off">
+      </div>
+      <div>
+        <label for="name">أو اسم كمية</label>
+        <input id="name" value="المقاومة النوعية" autocomplete="off">
+      </div>
+    </div>
+    <button id="btnUnit" type="button">فكّك</button>
+    <button id="btnName" type="button" style="background:#2f4a63;color:var(--ink)">ابحث عن الكمية</button>
+    <div class="out" id="unitout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣) الكميات وأبعادها</h2>
+    <p class="hint">الكميات التي يستخدمها المنهج، وأبعاد كل واحدة منها بالرموز الأساسية.</p>
+    <div id="qtable"></div>
+  </section>
+</main>
+<footer>Amer Karim — أداة تحليل أبعاد للثانوية العامة. الوحدات الأساسية: الكتلة M، الطول L، الزمن T، التيار I، الحرارة K، كمية المادة N، شدة الإضاءة J.</footer>
+<script src="lib.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DimensionalAnalysis;
+
+  function ltr(text) { return '<span class="ltr">' + text + '</span>'; }
+  function esc(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function row(label, value) {
+    return '<tr><td>' + label + '</td><td>' + value + '</td></tr>';
+  }
+  function fail(id, e) {
+    document.getElementById(id).innerHTML = '<span class="err">' + esc(e.message || e) + '</span>';
+  }
+
+  function runCheck() {
+    var out = document.getElementById('checkout');
+    try {
+      var l = document.getElementById('lhs').value;
+      var r = document.getElementById('rhs').value;
+      var c = D.check(l, r);
+      var head = c.consistent
+        ? '<span class="verdict ok">الطرفان متوافقان في الأبعاد</span>'
+        : '<span class="verdict bad">الطرفان غير متوافقين في الأبعاد</span>';
+      out.innerHTML = head + '<table>' +
+        row('أبعاد الطرف الأول', ltr(c.left) + ' (' + esc(c.leftName) + ')') +
+        row('أبعاد الطرف الثاني', ltr(c.right) + ' (' + esc(c.rightName) + ')') +
+        row('الفرق بينهما', c.consistent ? ltr('0') : ltr(c.difference)) +
+        row('بالوحدات الأساسية', ltr(c.leftSi) + ' &nbsp;|&nbsp; ' + ltr(c.rightSi)) +
+        '</table>';
+    } catch (e) { fail('checkout', e); }
+  }
+
+  function runUnit() {
+    var out = document.getElementById('unitout');
+    try {
+      var r = D.report(document.getElementById('unit').value);
+      out.innerHTML = '<table>' +
+        row('الأبعاد الأساسية', ltr(r.text)) +
+        row('بالوحدات الأساسية', ltr(r.si)) +
+        row('الكمية', r.dimensionless ? 'كمية بلا وحدة (عدد)' : esc(r.name)) +
+        '</table>';
+    } catch (e) { fail('unitout', e); }
+  }
+
+  function runName() {
+    var out = document.getElementById('unitout');
+    try {
+      var q = D.quantity(document.getElementById('name').value);
+      out.innerHTML = '<table>' +
+        row('الكمية', esc(q.ar) + ' (' + ltr(q.en) + ')') +
+        row('الوحدة', ltr(q.unit)) +
+        row('الأبعاد الأساسية', ltr(q.text)) +
+        row('بالوحدات الأساسية', ltr(q.si)) +
+        '</table>';
+    } catch (e) { fail('unitout', e); }
+  }
+
+  function drawTable() {
+    var list = D.quantities(), i, q, h = '<table class="q"><thead><tr><th>الكمية</th><th>الوحدة</th><th>الأبعاد</th><th>بالوحدات الأساسية</th></tr></thead><tbody>';
+    for (i = 0; i < list.length; i++) {
+      q = list[i];
+      h += '<tr><td>' + esc(q.ar) + '</td><td>' + ltr(q.unit) + '</td><td>' + ltr(q.text) + '</td><td>' + ltr(q.si) + '</td></tr>';
+    }
+    h += '</tbody></table>';
+    document.getElementById('qtable').innerHTML = h;
+  }
+
+  document.getElementById('btnCheck').addEventListener('click', runCheck);
+  document.getElementById('btnUnit').addEventListener('click', runUnit);
+  document.getElementById('btnName').addEventListener('click', runName);
+  document.getElementById('lhs').addEventListener('keydown', function (e) { if (e.key === 'Enter') runCheck(); });
+  document.getElementById('rhs').addEventListener('keydown', function (e) { if (e.key === 'Enter') runCheck(); });
+  document.getElementById('unit').addEventListener('keydown', function (e) { if (e.key === 'Enter') runUnit(); });
+  document.getElementById('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') runName(); });
+
+  drawTable();
+  runCheck();
+  runUnit();
+}());
+</script>
+</body>
+</html>
